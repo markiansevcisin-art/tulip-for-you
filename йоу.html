@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для тебе</title>
+<meta name="claude:search" content="Animated page drawn entirely with ASCII characters on a black background, like a terminal demo. An envelope opens, then a glowing red tulip with green leaves grows among twinkling stars. No text besides FOR YOU on the envelope.">
+<style>
+:root{--bg:#000;--dim:#8f8f99;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--bg);font-family:ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:min(100vw,520px);max-height:78vh;aspect-ratio:576/704;object-fit:contain}
+#h{font-size:11px;color:var(--dim);margin-bottom:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="h">торкнись, щоб побачити ще раз</div>
+<script>
+const W=64,H=44,LH=78,CW=9,CH=16,D=2;
+const cv=document.getElementById('c');cv.width=W*CW*D;cv.height=H*CH*D;
+const x=cv.getContext('2d');
+const of=document.createElement('canvas');of.width=W;of.height=H;
+const o=of.getContext('2d',{willReadFrequently:true});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=v=>v*v*(3-2*v);
+const R=" .,:;+=*#%@";
+function poly(pts){o.beginPath();pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.closePath();o.fill();o.stroke();}
+
+function sc1(s){
+ const p=cl((s-1.2)/1.4),q=ease(cl((s-2.4)/2));
+ const ay=34+22*Math.cos(p*Math.PI);
+ o.lineWidth=1.2;o.strokeStyle='rgb(110,65,35)';
+ o.fillStyle='rgb(150,90,50)';o.fillRect(6,30,52,40);
+ const flap=()=>{o.fillStyle=p<.5?'rgb(235,165,95)':'rgb(170,105,60)';poly([[6,34],[58,34],[32,ay]]);};
+ if(p>=.5)flap();
+ if(s>2.4){o.fillStyle='rgb(250,235,200)';o.fillRect(12,66-40*q,40,38);}
+ o.fillStyle='rgb(205,135,75)';poly([[6,70],[6,34],[32,56],[58,34],[58,70]]);
+ o.fillStyle='rgb(80,40,20)';o.font='bold 11px monospace';o.textAlign='center';o.fillText('FOR YOU',32,67);
+ if(p<.5)flap();
+}
+const N=800,P=[];
+for(let i=0;i<N;i++)P.push({th:Math.random()*6.283,ph:Math.acos(2*Math.random()-1),u:Math.random(),v:Math.random()});
+function sc2(s){
+ const mo=ease(cl((s-2)/2.2)),rot=s*1.6;
+ for(const k of P){
+  const sx=26*Math.sin(k.ph)*Math.cos(k.th+rot),sy=26*Math.cos(k.ph),z=Math.sin(k.ph)*Math.sin(k.th+rot);
+  const hy=44-31*k.u,w=12*Math.sin(Math.PI*Math.pow(k.u,.7)),hx=(k.v*2-1)*w;
+  const px=32+sx*(1-mo)+(hx)*mo,py=39+sy*(1-mo)+(hy-39)*mo;
+  const sh=.55+.45*(z*(1-mo)+mo);
+  o.fillStyle=`rgb(${Math.round(255*sh)},${Math.round((150-100*mo)*sh)},${Math.round((60-10*mo)*sh)})`;
+  o.fillRect(px,py,1.7,1.7);
+ }
+}
+const S=[],B=[];
+for(let i=0;i<70;i++)S.push([Math.random()*64,Math.random()*78,Math.random()*6]);
+for(let i=0;i<16;i++)B.push([Math.random()*78,Math.random()*40+3,6+Math.random()*14,6+Math.random()*10]);
+function leaf(y,len,dir){
+ o.save();o.translate(32,y);o.rotate(.5*dir);
+ o.fillStyle='rgb(120,185,140)';o.beginPath();o.ellipse(-len/2*dir*-1*-1,0,len/2,2.8,0,0,6.283);o.fill();
+ o.restore();
+}
+function sc3(s){
+ const g=ease(cl(s/2.5)),sw=Math.sin(s*1.2)*g;
+ const gl=o.createRadialGradient(32,28,2,32,28,30),ga=(.38+.12*Math.sin(s*2))*g;
+ gl.addColorStop(0,`rgba(255,70,110,${ga})`);gl.addColorStop(1,'rgba(255,70,110,0)');
+ o.fillStyle=gl;o.fillRect(0,0,64,78);
+ for(const t of S){o.fillStyle=`rgba(255,255,255,${.4+.6*Math.abs(Math.sin(s*2+t[2]))})`;o.fillRect(t[0],t[1],1,1);}
+ // stem
+ o.strokeStyle='rgb(200,225,210)';o.lineWidth=1.6;o.beginPath();o.moveTo(32+sw,44);o.lineTo(32,78);o.stroke();
+ // leaves
+ o.save();o.translate(32,76);o.scale(g,g);o.translate(-32,-76);
+ o.fillStyle='rgb(95,175,115)';
+ o.beginPath();o.moveTo(32,76);o.bezierCurveTo(23,72,19,60,20,46);o.bezierCurveTo(27,56,31,64,32,76);o.fill();
+ o.beginPath();o.moveTo(32,76);o.bezierCurveTo(41,72,45,62,44,50);o.bezierCurveTo(37,58,33,66,32,76);o.fill();
+ o.restore();
+ // tulip
+ o.save();o.translate(32+sw,44);o.scale(g,g);
+ let gr=o.createLinearGradient(0,-33,0,0);gr.addColorStop(0,'rgb(230,60,100)');gr.addColorStop(1,'rgb(150,15,50)');
+ o.fillStyle=gr;
+ o.beginPath();o.moveTo(0,0);o.bezierCurveTo(-8,-1,-14,-10,-12,-20);o.bezierCurveTo(-11,-26,-10,-29,-9,-32);o.bezierCurveTo(-5,-27,-2,-22,0,-12);o.fill();
+ o.beginPath();o.moveTo(0,0);o.bezierCurveTo(8,-1,14,-10,12,-20);o.bezierCurveTo(11,-26,10,-29,9,-32);o.bezierCurveTo(5,-27,2,-22,0,-12);o.fill();
+ gr=o.createLinearGradient(0,-35,0,0);gr.addColorStop(0,'rgb(255,100,120)');gr.addColorStop(1,'rgb(205,35,70)');
+ o.fillStyle=gr;o.beginPath();o.moveTo(0,0);o.bezierCurveTo(-7,-3,-8,-16,-5,-25);o.bezierCurveTo(-3,-30,-1,-32,0,-35);o.bezierCurveTo(1,-32,3,-30,5,-25);o.bezierCurveTo(8,-16,7,-3,0,0);o.fill();
+ o.lineWidth=1;o.strokeStyle='rgb(90,10,30)';
+ o.beginPath();o.moveTo(-5,-25);o.bezierCurveTo(-8,-16,-7,-3,0,0);o.stroke();
+ o.beginPath();o.moveTo(5,-25);o.bezierCurveTo(8,-16,7,-3,0,0);o.stroke();
+ o.strokeStyle='rgb(255,175,185)';o.beginPath();o.moveTo(0,-30);o.quadraticCurveTo(-2,-18,0,-6);o.stroke();
+ o.restore();
+}
+const G=new Map();
+function glyph(key,ci,r,g,b){const c=document.createElement('canvas');c.width=CW*D;c.height=CH*D;const k=c.getContext('2d');
+ k.font=`bold ${15*D}px ui-monospace,Menlo,Consolas,monospace`;k.textAlign='center';k.textBaseline='middle';
+ k.fillStyle=`rgb(${r*17},${g*17},${b*17})`;k.fillText(R[ci],c.width/2,c.height/2);G.set(key,c);return c;}
+let t0=performance.now(),last=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ if(now-last<28)return;last=now;
+ const s=(now-t0)/1000;
+ o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W,H);o.setTransform(1,0,0,H/LH,0,0);
+ if(s<5.5)sc1(s);else sc3(s-5.5);
+ const d=o.getImageData(0,0,W,H).data;
+ x.clearRect(0,0,cv.width,cv.height);
+ for(let cy=0;cy<H;cy++)for(let cx=0;cx<W;cx++){
+  const i=(cy*W+cx)*4,a=d[i+3];if(a<40)continue;
+  const l=Math.max(d[i],d[i+1],d[i+2])/255*a/255;if(l<.1)continue;
+  const ci=Math.min(R.length-1,Math.floor(l*R.length)),key=(ci<<12)|((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);
+  const sp=G.get(key)||glyph(key,ci,d[i]>>4,d[i+1]>>4,d[i+2]>>4);
+  x.drawImage(sp,cx*CW*D,cy*CH*D);
+ }
+}
+requestAnimationFrame(frame);
+document.body.addEventListener('click',()=>{t0=performance.now();});
+</script>
+</body>
+</html>
